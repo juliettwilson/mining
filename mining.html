@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="ru" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KazGold Mining | Добываем золото. Создаем будущее.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#060608',
+                        darkCard: '#111115',
+                        gold: {
+                            light: '#F5E2A3',
+                            DEFAULT: '#C5A059',
+                            dark: '#937233'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060608;
+            color: #F5F5F7;
+            overflow-x: hidden;
+        }
+        .gold-text-gradient {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAD4A2 60%, #C5A059 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(17, 17, 21, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(197, 160, 89, 0.3);
+            background: rgba(22, 22, 28, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 30px 60px rgba(197, 160, 89, 0.05);
+        }
+        .btn-capsule-gold {
+            background: linear-gradient(135deg, #EAD4A2 0%, #C5A059 100%);
+            color: #060608;
+            border-radius: 9999px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px rgba(197, 160, 89, 0.2);
+        }
+        .btn-capsule-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(197, 160, 89, 0.4);
+            filter: brightness(1.05);
+        }
+        .btn-capsule-outline {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            border-radius: 9999px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(8px);
+        }
+        .btn-capsule-outline:hover {
+            border-color: #C5A059;
+            color: #C5A059;
+            background: rgba(197, 160, 89, 0.03);
+            transform: translateY(-2px);
+        }
+        /* Вкладки адресов */
+        .address-tab.active {
+            border-color: rgba(197, 160, 89, 0.5);
+            background: rgba(197, 160, 89, 0.04);
+        }
+        .address-tab.active i {
+            color: #C5A059;
+        }
+        .sub-page {
+            position: fixed;
+            inset: 0;
+            background: #060608;
+            z-index: 100;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sub-page.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #060608; }
+        ::-webkit-scrollbar-thumb { background: #222227; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C5A059; }
+    </style></head><body class="font-sans antialiased">
+
+<div class="fixed top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-gold/5 blur-[150px] pointer-events-none z-0"></div>
+<canvas id="particles" class="fixed inset-0 pointer-events-none z-0 opacity-25"></canvas>
+
+<header class="fixed w-full z-50 bg-darkBg/60 backdrop-blur-xl border-b border-white/[0.03] px-6 lg:px-20 py-4 flex justify-between items-center">
+    <a href="#" class="text-lg lg:text-xl font-heading font-extrabold tracking-[0.2em] text-white">
+        KAZ<span class="text-gold">GOLD</span> <span class="text-[9px] uppercase font-sans tracking-[0.4em] font-light block lg:inline lg:ml-2 text-gray-500">Mining</span>
+    </a>
+    <nav class="hidden md:flex space-x-8 text-xs uppercase tracking-[0.2em] font-medium text-gray-400">
+        <a href="#about" class="hover:text-white transition-colors">О компании</a>
+        <button onclick="openPage('historyPage')" class="hover:text-white transition-colors uppercase">История ТОО</button>
+        <button onclick="openPage('managementPage')" class="hover:text-white transition-colors uppercase">Руководство</button>
+        <button onclick="openPage('branchesPage')" class="hover:text-white transition-colors uppercase">Филиалы</button>
+        <button onclick="openPage('newsPage')" class="hover:text-white transition-colors uppercase">Новости</button>
+        <a href="#contacts" class="hover:text-white transition-colors">Контакты</a>
+    </nav>
+    <a href="#contacts" class="hidden md:block btn-capsule-outline px-6 py-2.5 text-xs uppercase tracking-[0.15em] font-medium">
+        Связаться
+    </a>
+    <button class="md:hidden text-white text-xl" id="menuBtn">
+        <i class="fa-solid fa-bars-staggered"></i>
+    </button>
+</header>
+
+<div id="mobileMenu" class="fixed inset-0 bg-darkBg z-40 flex flex-col justify-center items-center space-y-6 text-base uppercase tracking-[0.2em] font-light invisible opacity-0 transition-all duration-300">
+    <button class="absolute top-6 right-6 text-xl text-white" id="closeBtn"><i class="fa-solid fa-xmark"></i></button>
+    <a href="#about" class="text-link">О компании</a>
+    <button onclick="openPage('historyPage'); closeMenu();" class="text-white">История ТОО</button>
+    <button onclick="openPage('managementPage'); closeMenu();" class="text-white">Руководство</button>
+    <button onclick="openPage('branchesPage'); closeMenu();" class="text-white">Филиалы</button>
+    <button onclick="openPage('newsPage'); closeMenu();" class="text-white">Новости</button>
+    <a href="#contacts" class="text-link">Контакты</a>
+</div>
+
+<section class="relative h-screen flex items-center justify-center overflow-hidden z-10 px-6">
+    <div id="heroBg" class="absolute inset-0 w-full h-full scale-110 bg-cover bg-center" style="background-image: linear-gradient(to bottom, rgba(6,6,8,0.3) 0%, #060608 95%), url('https://images.unsplash.com/photo-1590001155093-a3c66ab0c3ff?q=80&w=2070&auto=format&fit=crop');"></div>
+    <div class="relative text-center max-w-5xl mx-auto z-10 mt-12">
+        <h1 id="heroTitle" class="text-4xl md:text-6xl lg:text-8xl font-heading font-black mb-6 leading-[1.1] tracking-tight opacity-0 translate-y-12">
+            Добываем золото.<br><span class="gold-text-gradient">Создаем будущее.</span>
+        </h1>
+        <p id="heroSub" class="text-gray-400 text-base md:text-lg max-w-xl mx-auto mb-12 font-light tracking-wide opacity-0 translate-y-8">
+            Интеграция передовых технологий Индустрии 4.0 в сектор добычи благородных металлов Республики Казахстан.
+        </p>
+        <div id="heroBtns" class="flex flex-col sm:flex-row justify-center items-center gap-5 opacity-0">
+            <a href="#about" class="w-full sm:w-auto btn-capsule-gold px-10 py-4 text-xs uppercase tracking-[0.2em] font-semibold text-center">
+                О компании
+            </a>
+            <button onclick="openPage('historyPage')" class="w-full sm:w-auto btn-capsule-outline px-10 py-4 text-xs uppercase tracking-[0.2em] font-semibold text-center">
+                История компании
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="relative py-20 bg-darkBg z-10 px-6 lg:px-20">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-card p-8 rounded-2xl text-center">
+            <div class="text-3xl lg:text-5xl font-heading font-bold text-gold mb-1"><span class="count" data-target="15">0</span>+</div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-medium">Месторождений</div>
+        </div>
+        <div class="glass-card p-8 rounded-2xl text-center">
+            <div class="text-3xl lg:text-5xl font-heading font-bold text-gold mb-1"><span class="count" data-target="1200">0</span>+</div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-medium">Сотрудников</div>
+        </div>
+        <div class="glass-card p-8 rounded-2xl text-center">
+            <div class="text-3xl lg:text-5xl font-heading font-bold text-gold mb-1"><span class="count" data-target="35">0</span>т</div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-medium">Золота ежегодно</div>
+        </div>
+        <div class="glass-card p-8 rounded-2xl text-center">
+            <div class="text-3xl lg:text-5xl font-heading font-bold text-gold mb-1"><span class="count" data-target="20">0</span>л</div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-medium">Стабильной работы</div>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="relative py-32 bg-darkBg z-10 px-6 lg:px-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+        <div class="about-text opacity-0 transform -translate-x-10">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-gold font-bold block mb-4">// Масштаб и Инновации</span>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold mb-8 tracking-tight text-white leading-tight">Флагман цифровой <br>горной добычи</h2>
+            <p class="text-gray-400 leading-relaxed mb-6 font-light text-sm md:text-base">
+                KazGold Mining объединяет фундаментальные масштабы тяжелой промышленности и интеллектуальный потенциал современных IT-решений. Мы управляем полным циклом процессов: от высокоточной разведки пластов до финального аффинажа слитков чистоты 99,99%.
+            </p>
+            <div class="flex flex-wrap gap-4 mt-8">
+                <button onclick="openPage('managementPage')" class="btn-capsule-gold px-6 py-3 text-xs uppercase tracking-[0.15em] font-medium">Наша Команда</button>
+                <button onclick="openPage('branchesPage')" class="btn-capsule-outline px-6 py-3 text-xs uppercase tracking-[0.15em] font-medium">География активов</button>
+            </div>
+        </div>
+        <div class="relative h-[450px] lg:h-[580px] overflow-hidden rounded-3xl border border-white/[0.05] shadow-2xl group">
+            <img src="https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?q=80&w=1974&auto=format&fit=crop" alt="Карьер" class="w-full h-full object-cover transition-transform duration-1000 scale-102 group-hover:scale-105">
+        </div>
+    </div>
+</section>
+
+<section id="contacts" class="relative py-32 bg-darkBg z-10 px-6 lg:px-20 border-t border-white/[0.03]">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-gold font-bold block mb-3">// География и Представительства</span>
+            <h2 class="text-3xl md:text-5xl font-heading font-bold tracking-tight">Локации & Контакты</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-4 space-y-4">
+                <div onclick="switchMap('astana')" id="tab-astana" class="address-tab glass-card p-5 rounded-xl cursor-pointer border border-white/5 transition-all duration-300 active">
+                    <div class="flex items-center space-x-4 mb-2">
+                        <div class="text-gray-400"><i class="fa-solid fa-building"></i></div>
+                        <h4 class="font-heading font-bold text-sm text-white">Головной офис (Астана)</h4>
+                    </div>
+                    <p class="text-xs text-gray-400 font-light pl-8">Пр. Мангилик Ел, 55а. Департамент инвестиций и стратегического планирования.</p>
+                    <p class="text-[11px] text-gold/80 pl-8 mt-2"><i class="fa-solid fa-phone mr-1"></i> +7 (7172) 55-99-00</p>
+                </div>
+
+                <div onclick="switchMap('vko')" id="tab-vko" class="address-tab glass-card p-5 rounded-xl cursor-pointer border border-white/5 transition-all duration-300">
+                    <div class="flex items-center space-x-4 mb-2">
+                        <div class="text-gray-400"><i class="fa-solid fa-industry"></i></div>
+                        <h4 class="font-heading font-bold text-sm text-white">Восточный филиал (ГОК)</h4>
+                    </div>
+                    <p class="text-xs text-gray-400 font-light pl-8">ВКО, г. Усть-Каменогорск, ул. Промышленная, 12. Производственный узел.</p>
+                    <p class="text-[11px] text-gold/80 pl-8 mt-2"><i class="fa-solid fa-phone mr-1"></i> +7 (7232) 40-11-22</p>
+                </div>
+
+                <div onclick="switchMap('kokshe')" id="tab-kokshe" class="address-tab glass-card p-5 rounded-xl cursor-pointer border border-white/5 transition-all duration-300">
+                    <div class="flex items-center space-x-4 mb-2">
+                        <div class="text-gray-400"><i class="fa-solid fa-mountain-city"></i></div>
+                        <h4 class="font-heading font-bold text-sm text-white">Северный узел добычи</h4>
+                    </div>
+                    <p class="text-xs text-gray-400 font-light pl-8">Акмолинская обл., г. Кокшетау, ул. Ауэзова, 88. Шахтное управление.</p>
+                    <p class="text-[11px] text-gold/80 pl-8 mt-2"><i class="fa-solid fa-phone mr-1"></i> +7 (7162) 33-88-99</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 h-[460px] relative rounded-2xl overflow-hidden border border-white/[0.04] shadow-2xl bg-darkCard">
+                <iframe id="map-astana" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2514.0728795554374!2d71.42436159999999!3d51.1070529!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x424585a153282eb7%3A0x7be280d057790b8!2z0L_RgNC-0YHQvy4g0JzikirQvdCz0ZbQu9GW0Log0JXQuywg0JDRgdGC0LDQvdCwIDA0MDAwMA!5e0!3m2!1sru!2skz!4v1700000000000!5m2!1sru!2skz"
+                        class="absolute inset-0 w-full h-full border-0 transition-opacity duration-500 opacity-100 z-10" style="filter: invert(92%) hue-rotate(180deg) grayscale(100%) contrast(110%);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                <iframe id="map-vko" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2568.1824147043806!2d82.6468759!3d49.9331165!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x42eb45a55734289f%3A0xc489dcaee06ca5bb!2z0YPQuy4g0J_RgNC-0LzRi9GI0LvQtdC90L3QsNGfIDEyLCDQo9GB0YLRjC3QmtCw0LzQtdC90L7Qs9C-0YDRgdC6IDA3MDAwMA!5e0!3m2!1sru!2skz!4v1700000000001!5m2!1sru!2skz"
+                        class="absolute inset-0 w-full h-full border-0 transition-opacity duration-500 opacity-0 z-0" style="filter: invert(92%) hue-rotate(180deg) grayscale(100%) contrast(110%);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                <iframe id="map-kokshe" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2315.656093856114!2d69.4005951!3d53.2777178!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x424f9958ee170c25%3A0xc6cda928bd84c0a7!2z0YPQuy4g0JzRg9GF0YLQsNGA0LAg0JDRg9GN0LfQvtCy0LAgODgsINCa0L7QutGI0LXRgtCw0YMgMDIwMDAw!5e0!3m2!1sru!2skz!4v1700000000002!5m2!1sru!2skz"
+                        class="absolute inset-0 w-full h-full border-0 transition-opacity duration-500 opacity-0 z-0" style="filter: invert(92%) hue-rotate(180deg) grayscale(100%) contrast(110%);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="historyPage" class="sub-page py-32 px-6 lg:px-20">
+    <div class="max-w-4xl mx-auto relative">
+        <button onclick="closePage('historyPage')" class="fixed top-8 right-8 btn-capsule-outline px-6 py-2 text-xs uppercase tracking-widest z-50 bg-darkBg">Назад</button>
+        <span class="text-[10px] uppercase tracking-[0.3em] text-gold font-bold block mb-4">// Наш путь</span>
+        <h2 class="text-4xl md:text-6xl font-heading font-black mb-16 gold-text-gradient">История становления</h2>
+        <div class="relative border-l border-white/10 pl-8 space-y-12">
+            <div class="relative"><div class="absolute -left-[37px] top-1.5 w-4 h-4 rounded-full bg-gold border-4 border-darkBg"></div><span class="text-2xl font-heading font-bold text-gold block mb-2">2006</span><h4 class="text-lg font-semibold text-white mb-2">Основание ТОО "KazGold Mining"</h4><p class="text-gray-400 font-light text-sm">Получение первых лицензий на геологоразведку.</p></div>
+            <div class="relative"><div class="absolute -left-[37px] top-1.5 w-4 h-4 rounded-full bg-gold border-4 border-darkBg"></div><span class="text-2xl font-heading font-bold text-gold block mb-2">2014</span><h4 class="text-lg font-semibold text-white mb-2">Запуск Алтайского ГОК</h4><p class="text-gray-400 font-light text-sm">Ввод в эксплуатацию первой масштабной золотоизвлекательной фабрики.</p></div>
+            <div class="relative"><div class="absolute -left-[37px] top-1.5 w-4 h-4 rounded-full bg-gold border-4 border-darkBg"></div><span class="text-2xl font-heading font-bold text-gold block mb-2">2026</span><h4 class="text-lg font-semibold text-white mb-2">Лидерство в СНГ</h4><p class="text-gray-400 font-light text-sm">Интеграция ИИ-алгоритмов и полностью экологически чистое производство.</p></div>
+        </div>
+    </div>
+</div>
+
+<div id="managementPage" class="sub-page py-32 px-6 lg:px-20">
+    <div class="max-w-7xl mx-auto">
+        <button onclick="closePage('managementPage')" class="fixed top-8 right-8 btn-capsule-outline px-6 py-2 text-xs uppercase tracking-widest z-50 bg-darkBg">Назад</button>
+        <h2 class="text-4xl font-heading font-black text-white mb-12">Руководство ТОО</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="glass-card p-6 rounded-2xl text-center"><div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-2 border-gold/30"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200&auto=format&fit=crop" class="w-full h-full object-cover"></div><h4 class="text-lg font-bold text-white">Аскар Назарбаев</h4><p class="text-xs text-gold uppercase tracking-wider">Генеральный директор / CEO</p></div>
+            <div class="glass-card p-6 rounded-2xl text-center"><div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-2 border-gold/30"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop" class="w-full h-full object-cover"></div><h4 class="text-lg font-bold text-white">Динара Султанова</h4><p class="text-xs text-gold uppercase tracking-wider">Операционный директор / COO</p></div>
+            <div class="glass-card p-6 rounded-2xl text-center"><div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-2 border-gold/30"><img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=200&auto=format&fit=crop" class="w-full h-full object-cover"></div><h4 class="text-lg font-bold text-white">Ержан Маратов</h4><p class="text-xs text-gold uppercase tracking-wider">Главный геолог / CTO</p></div>
+        </div>
+    </div>
+</div>
+
+<div id="branchesPage" class="sub-page py-32 px-6 lg:px-20">
+    <div class="max-w-7xl mx-auto">
+        <button onclick="closePage('branchesPage')" class="fixed top-8 right-8 btn-capsule-outline px-6 py-2 text-xs uppercase tracking-widest z-50 bg-darkBg">Назад</button>
+        <h2 class="text-4xl font-heading font-black text-white mb-12">Региональные Филиалы</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 rounded-xl"><h4 class="font-bold text-white text-lg mb-2">Филиал Астана</h4><p class="text-gray-400 text-xs font-light">Центральный аппарат управления.</p></div>
+            <div class="glass-card p-6 rounded-xl"><h4 class="font-bold text-white text-lg mb-2">Восточный хаб</h4><p class="text-gray-400 text-xs font-light">Добывающий и обогатительный сектор.</p></div>
+            <div class="glass-card p-6 rounded-xl"><h4 class="font-bold text-white text-lg mb-2">Северный сектор</h4><p class="text-gray-400 text-xs font-light">Разведка и шахтные разработки.</p></div>
+        </div>
+    </div>
+</div>
+
+<div id="newsPage" class="sub-page py-32 px-6 lg:px-20">
+    <div class="max-w-7xl mx-auto">
+        <button onclick="closePage('newsPage')" class="fixed top-8 right-8 btn-capsule-outline px-6 py-2 text-xs uppercase tracking-widest z-50 bg-darkBg">Назад</button>
+        <h2 class="text-4xl font-heading font-black text-white mb-12">Пресс-центр</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="glass-card p-6 rounded-2xl"><span class="text-xs text-gold">10 Июня, 2026</span><h4 class="text-lg font-bold text-white mt-1 mb-2">Инновации в геологоразведке</h4><p class="text-gray-400 text-xs font-light">Внедрение квантовых датчиков плотности породы.</p></div>
+            <div class="glass-card p-6 rounded-2xl"><span class="text-xs text-gold">24 Мая, 2026</span><h4 class="text-lg font-bold text-white mt-1 mb-2">Зеленая рекультивация</h4><p class="text-gray-400 text-xs font-light">Восстановление экосистемы ландшафта степных зон.</p></div>
+        </div>
+    </div>
+</div>
+
+<footer class="relative bg-darkBg z-10 py-12 px-6 lg:px-20 border-t border-white/[0.03]">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="text-xs text-gray-600 font-light tracking-wide">
+            © 2026 KazGold Mining. Все права защищены. Разработано в соответствии с глобальными стандартами индустрии.
+        </div>
+        <div class="flex space-x-6 text-gray-500 text-base">
+            <a href="#" class="hover:text-gold"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="hover:text-gold"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" class="hover:text-gold"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Функция динамического переключения карт (Хаб)
+    function switchMap(targetKey) {
+        // Сбрасываем все вкладки
+        document.querySelectorAll('.address-tab').forEach(tab => tab.classList.remove('active'));
+        // Гасим все карты
+        document.querySelectorAll('#contacts iframe').forEach(iframe => {
+            iframe.style.opacity = '0';
+            iframe.style.zIndex = '0';
+        });
+
+        // Активируем нужную вкладку
+        document.getElementById(`tab-${targetKey}`).classList.add('active');
+        // Проявляем нужную карту
+        const activeIframe = document.getElementById(`map-${targetKey}`);
+        activeIframe.style.opacity = '1';
+        activeIframe.style.zIndex = '10';
+    }
+
+    // Управление SPA слоями
+    function openPage(id) {
+        const page = document.getElementById(id);
+        page.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        gsap.fromTo(`#${id} .max-w-7xl, #${id} .max-w-4xl`, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" });
+    }
+    function closePage(id) {
+        document.getElementById(id).classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    // Инициализация GSAP эффектов
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tlHero = gsap.timeline();
+    tlHero.to("#heroTitle", { opacity: 1, y: 0, duration: 1.4, ease: "power4.out" })
+          .to("#heroSub", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.9")
+          .to("#heroBtns", { opacity: 1, duration: 0.8 }, "-=0.7");
+
+    gsap.to("#heroBg", {
+        scrollTrigger: { trigger: "section", start: "top top", end: "bottom top", scrub: true },
+        y: 120, scale: 1.15
+    });
+
+    gsap.utils.toArray('.count').forEach(span => {
+        const target = +span.getAttribute('data-target');
+        gsap.to(span, {
+            innerText: target, duration: 2.5, ease: "power2.out", snap: { innerText: 1 },
+            scrollTrigger: { trigger: span, start: "top 90%" }
+        });
+    });
+
+    gsap.to(".about-text", {
+        scrollTrigger: { trigger: ".about-text", start: "top 80%" },
+        opacity: 1, x: 0, duration: 1.2, ease: "power3.out"
+    });
+
+    // Частицы на Canvas
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particlesArray = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 1.2 + 0.4; this.speedX = Math.random() * 0.2 - 0.1;
+            this.speedY = Math.random() * 0.3 - 0.05; this.alpha = Math.random() * 0.4 + 0.1;
+        }
+        update() { this.x += this.speedX; this.y += this.speedY; if (this.y < 0) this.y = canvas.height; }
+        draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = '#C5A059'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    }
+    for (let i = 0; i < 50; i++) { particlesArray.push(new Particle()); }
+    function animateParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); particlesArray.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animateParticles); }
+    animateParticles();
+
+    // Бургер меню управление
+    const menuBtn = document.getElementById('menuBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => mobileMenu.classList.remove('invisible', 'opacity-0'));
+    const closeMenu = () => mobileMenu.classList.add('invisible', 'opacity-0');
+    closeBtn.addEventListener('click', closeMenu);
+</script></body></html>
